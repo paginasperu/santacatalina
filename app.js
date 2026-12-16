@@ -89,7 +89,7 @@ function promoCard(promo) {
         <span class="d1-name">${escapeHtml(promo.title)}</span>
       </span>
     </button>
-    ${promo.profile ? `<p class="d1-pcard-biz">Ofrecido por
+    ${promo.example ? `<p class="d1-pcard-biz">Promoción de ejemplo</p>` : promo.profile ? `<p class="d1-pcard-biz">Ofrecido por
       <button type="button" data-business="${escapeHtml(promo.profile.id)}" aria-label="Ver ficha de ${escapeHtml(promo.profile.name)}">${escapeHtml(promo.profile.name)}</button>
     </p>` : ""}
     <div class="d1-footer">
@@ -187,6 +187,7 @@ function promoDetail(promo, backBusinessId) {
         <div class="d1-tags">
           <span class="d1-tag">${escapeHtml(promo.kind)}</span>
         </div>
+        ${promo.example ? '<p class="d1-cond-text">Promoción de ejemplo. Esta oferta no está disponible para compra.</p>' : ""}
         <h2 id="modalTitle" class="d1-promo-hero">${escapeHtml(promo.title)}</h2>
         <p class="d1-promo-hero-text">${escapeHtml(promo.description)}</p>
       </div>
@@ -199,7 +200,7 @@ function promoDetail(promo, backBusinessId) {
         <div><dt>Categoría</dt><dd>${escapeHtml(promo.category)}</dd></div>
       </dl>
       ${promo.conditions ? `<section><h3 class="d1-section-title">Condiciones</h3><p class="d1-cond-text">${escapeHtml(promo.conditions)}</p></section>` : ""}
-      <section>
+      ${promo.profile ? `<section>
         <h3 class="d1-section-title">Ofrecido por</h3>
         <button type="button" class="d1-offered-card" data-business="${profile.id}">
           ${profile.logo ? `<img src="${escapeHtml(profile.logo || "")}" alt="" width="44" height="44">` : ""}
@@ -209,7 +210,7 @@ function promoDetail(promo, backBusinessId) {
           </span>
           <span class="d1-offered-link">Ver ficha</span>
         </button>
-      </section>
+      </section>` : ""}
     </div>`;
 }
 
@@ -906,7 +907,6 @@ function syncPromoContact(promo) {
     ? `https://wa.me/${promo.profile.whatsapp}?text=${encodeURIComponent(message)}`
     : "#";
   wa.classList.toggle("hidden", !promo.profile?.whatsapp);
-  wa.textContent = "WhatsApp del negocio";
 }
 
 function showPromo(promo, backBusinessId = null, { fromHistory = false } = {}) {
@@ -937,7 +937,6 @@ function showBusiness(profile, backPromoId = null, { fromHistory = false } = {})
   const wa = $("#modalWhatsappBtn");
   wa.href = profile.whatsapp ? `https://wa.me/${profile.whatsapp}` : "#";
   wa.classList.toggle("hidden", !profile.whatsapp);
-  wa.textContent = "Contactar por WhatsApp";
   openModal();
   syncUrl({ push: !fromHistory && !wasOpen });
 }

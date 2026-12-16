@@ -24,9 +24,13 @@ export function formatDate(value) {
   return year && month && day ? `${day} ${MONTHS[month - 1]} ${year}` : String(value ?? "");
 }
 
+const priceFormat = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: true
+});
+
 export function money(value) {
   const number = Number(String(value ?? "").replace(",", "."));
-  return Number.isFinite(number) && number > 0 ? `S/ ${number.toFixed(number % 1 === 0 ? 0 : 2)}` : "";
+  return Number.isFinite(number) && number > 0 ? `S/ ${priceFormat.format(number)}` : "";
 }
 
 export const listValues = (value) => String(value ?? "").split(/[,|;]+/).map((part) => part.trim()).filter(Boolean);
@@ -91,7 +95,8 @@ function decoratePromo(row) {
 
   return {
     id: String(row.id),
-    profileId: toNumber(row.negocio_id),
+    example: row.ejemplo === "1",
+    profileId: row.ejemplo === "1" ? null : toNumber(row.negocio_id),
     title: row.titulo,
     description: row.descripcion,
     conditions: row.condiciones,
@@ -135,7 +140,7 @@ export function linkPromos(profiles, promos) {
   profiles.forEach((profile) => { profile.promos = []; });
   const profilesById = new Map(profiles.map((profile) => [profile.id, profile]));
   promos.forEach((promo) => {
-    promo.profile = profilesById.get(promo.profileId) || null;
+    promo.profile = promo.example ? null : profilesById.get(promo.profileId) || null;
     if (promo.profile) promo.profile.promos.push(promo);
   });
   return { profiles, promos, profilesById };

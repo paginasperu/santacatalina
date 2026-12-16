@@ -38,6 +38,7 @@ function validateRows(file, rows, requiredColumns, allowEmpty = false) {
   rows.forEach((row, index) => {
     for (const column of requiredColumns) {
       if (file === "negocios.csv" && ["piso", "categoria", "tipo"].includes(column)) continue;
+      if (file === "promociones.csv" && row.ejemplo === "1" && ["negocio_id", "vigencia_hasta"].includes(column)) continue;
       if (columns.has(column) && !row[column]) {
         problems.push(`${file}: fila ${index + 2}, campo obligatorio ${column} vacío`);
       }
@@ -107,7 +108,9 @@ for (const negocio of negocios) {
 
 const negociosIds = new Set(negocios.map((row) => row.id));
 for (const promo of promos) {
-  if (!negociosIds.has(promo.negocio_id)) {
+  if (promo.ejemplo === "1") {
+    if (promo.negocio_id) problems.push(`Ejemplo ${promo.id}: no debe asociarse a un negocio`);
+  } else if (!negociosIds.has(promo.negocio_id)) {
     problems.push(`promociones.csv: id ${promo.id} apunta a negocio_id ${promo.negocio_id} inexistente`);
   }
 }

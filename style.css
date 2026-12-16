@@ -2122,3 +2122,8 @@ html:not(.install-promotion) .install-banner,
 .app-brand-inline {width:auto;align-items:center}
 .app-brand-inline .header-brand-name {display:inline;font-size:20px;font-weight:700;line-height:1.15}
 @media(max-width:767px){.app-brand-inline .header-brand-name{font-size:18px}}
+
+.d1-price-block s, .d1-pcard-price s { display: inline-block; white-space: nowrap; }
+.d1-price-block { flex-wrap: wrap; }
+.d1-pcard .d1-footer { flex-wrap: wrap; row-gap: 4px; }
+.d1-price-block strong { white-space: nowrap; }

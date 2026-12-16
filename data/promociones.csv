@@ -1,1 +1,5 @@
-id,negocio_id,titulo,descripcion,condiciones,vigencia_hasta,precio_regular,precio_rebajado,categoria,tipo,banner
+id,negocio_id,titulo,descripcion,condiciones,vigencia_hasta,precio_regular,precio_rebajado,categoria,tipo,banner,ejemplo
+1,,Set hidratante para el rostro,Completa tu rutina diaria con un sérum ligero y una crema hidratante para usar por la mañana o por la noche.,El set incluye un sérum de 30 ml y una crema de 50 ml.,,89,65,Cosméticos,Descuento,data/img/promo-cuidado.webp,1
+2,,Dos fragancias florales a elección,Combina dos aromas de la colección floral para alternarlos durante la semana o compartir uno de regalo.,El precio incluye dos frascos de 50 ml de la selección floral.,,150,119,Perfumería,Descuento,data/img/promo-perfumes.webp,1
+3,,Juego de pulseras doradas,Combina una pulsera lisa con otra de pequeños detalles brillantes. Puedes llevarlas juntas o por separado.,Incluye dos pulseras de bisutería en tono dorado.,,45,32,Bisutería,Descuento,data/img/promo-pulseras.jpg,1
+4,,Mochila urbana con bolsillo frontal,Lleva tus cuadernos y una botella de agua en una mochila de uso diario. El bolsillo delantero deja las llaves a mano.,Precio por una mochila de color negro.,,99,79,Carteras,Descuento,data/img/promo-mochila.webp,1
