@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f5f7">
+    <meta name="color-scheme" content="light">
+    <script>
+        // Decidir antes del primer dibujo: el aviso no aparece tarde sobre la cabecera.
+        (() => {
+            const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const safari = /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+            const supported = ios ? safari : /Chrome|Chromium|Edg\//.test(navigator.userAgent);
+            let dismissed = false;
+            try { dismissed = Number(localStorage.getItem('santacatalina.install.snoozedUntil')) > Date.now(); } catch {}
+            if (supported && !dismissed && !matchMedia('(display-mode: standalone)').matches && navigator.standalone !== true) {
+                document.documentElement.classList.add('install-promotion');
+            }
+        })();
+    </script>
+    <title>Santa Catalina · Directorio de promociones</title>
+    <meta name="description" content="Directorio gratuito de promociones y negocios de Santa Catalina. Busca tiendas de tecnología por categoría, piso y local.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg?v=22eca4e9eb4e">
+    <link rel="apple-touch-icon" href="assets/img/icon-192.png?v=88748742abf6">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Santa Catalina">
+    <meta property="og:title" content="Santa Catalina · Directorio de promociones">
+    <meta property="og:description" content="Directorio de promociones y negocios de Santa Catalina.">
+    <meta property="og:url" content="https://santacatalina.oficial.pe/">
+    <meta property="og:image" content="https://santacatalina.oficial.pe/assets/img/og-santacatalina.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:alt" content="Santa Catalina · Directorio de promociones">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Santa Catalina · Directorio de promociones">
+    <meta name="twitter:description" content="Directorio de promociones y negocios de Santa Catalina.">
+    <meta name="twitter:image" content="https://santacatalina.oficial.pe/assets/img/og-santacatalina.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <style>
+        /* Mantener el estado inicial aunque falle una hoja de estilos. */
+        .hidden:not(.header-search),
+        html:not(.install-promotion) .install-banner,
+        .install-banner[hidden] { display: none; }
+        @media (max-width: 767.98px) { .header-search.hidden { display: none; } }
+        @media (min-width: 768px) { #mobileSearch { display: none; } }
+        #moreFilters.-translate-x-full { position: fixed; left: 0; transform: translateX(-100%); }
+        .app-input-btn svg { width: 18px; height: 18px; }
+        .app-filter svg, .results-sort-icon { width: 19px; height: 19px; }
+        .cat-nav svg { width: 16px; height: 16px; }
+    </style>
+    <link rel="stylesheet" href="assets/css/tailwind.css?v=1665b044988e">
+    <link rel="stylesheet" href="assets/css/styles.css?v=dc65bfc6571e">
+    <link rel="stylesheet" href="style.css?v=ab71803837ea">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
+</head>
+<body class="fm-page min-h-screen flex flex-col">
+
+    <aside id="installBanner" class="install-banner" aria-label="Instalar Santa Catalina">
+        <span>Instala Santa Catalina</span>
+        <div class="install-banner__actions">
+            <button id="installApp" type="button" class="install-banner__primary">Instalar</button>
+            <button id="dismissInstall" type="button" class="install-banner__secondary">Ahora no</button>
+        </div>
+    </aside>
+    <dialog id="installGuide" class="install-guide" aria-labelledby="installGuideTitle">
+        <h2 id="installGuideTitle">Añadir Santa Catalina al inicio</h2>
+        <ol><li>En Safari, toca <strong>Compartir</strong></li><li>Elige <strong>Añadir a pantalla de inicio</strong></li><li>Confirma con <strong>Añadir</strong></li></ol>
+        <p id="installGuideNote" class="install-guide__note" hidden></p>
+        <form method="dialog"><button class="install-banner__primary">Entendido</button></form>
+    </dialog>
+
+    <div id="headerOrigin" aria-hidden="true"></div>
+    <header id="siteHeader" class="site-header app-header sticky top-0 z-40">
+        <div class="app-search-row">
+            <a class="header-brand app-brand-inline" href="./" aria-label="Santa Catalina, inicio">
+                <span class="header-brand-name">Santa Catalina</span>
+            </a>
+
+            <div class="header-search hidden md:flex items-center min-w-0">
+                <form class="relative flex-1 min-w-0" onsubmit="event.preventDefault()">
+                    <input type="search" id="businessSearch" aria-label="Buscar promociones y negocios" placeholder="Buscar promociones y negocios" class="app-input w-full pr-12" autocomplete="off">
+                    <button type="submit" aria-label="Ver resultados" title="Ver resultados" class="app-input-btn">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                    </button>
+                </form>
+            </div>
+
+            <div id="mobileSearch" class="md:hidden">
+                <form class="relative flex-1" onsubmit="event.preventDefault()">
+                    <input type="search" id="mobileBusinessSearch" aria-label="Buscar promociones y negocios" placeholder="Buscar promociones y negocios" class="app-input w-full pr-12" autocomplete="off">
+                    <button type="submit" aria-label="Ver resultados" title="Ver resultados" class="app-input-btn">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                    </button>
+                </form>
+            </div>
+
+            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20suscribirme%20al%20directorio%20de%20Santa%20Catalina%20para%20recibir%20promociones%20y%20novedades%20por%20WhatsApp." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-inline">Suscribirse</a>
+            <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20suscribirme%20al%20directorio%20de%20Santa%20Catalina%20para%20recibir%20promociones%20y%20novedades%20por%20WhatsApp." target="_blank" rel="noopener noreferrer" class="subscribe-soft app-subscribe-mobile">Suscribirse</a>
+        </div>
+
+        <div class="app-tabbar">
+            <nav class="app-tabs" aria-label="Secciones">
+                <a href="./" class="section-tab is-active" data-view="promos" aria-current="page">
+                    Promociones<span id="countPromos"></span>
+                </a>
+                <a href="?view=negocios" class="section-tab" data-view="negocios">
+                    Negocios<span id="countNegocios"></span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <noscript><p class="text-center p-5">Activa JavaScript en tu navegador para consultar las promociones y los negocios.</p><style>#providerGrid{display:none}</style></noscript>
+    <section class="app-cats" aria-label="Categorías">
+        <div class="app-cats__inner">
+            <div class="category-strip">
+                <nav id="categoryList" aria-label="Categorías y tipos de promoción"></nav>
+            </div>
+            <button type="button" class="cat-nav cat-nav--prev" aria-label="Ver categorías anteriores">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="cat-nav cat-nav--next" aria-label="Ver más categorías">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+    </section>
+
+    <main class="fm-main">
+
+        <h1 class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Santa Catalina · Directorio de promociones</h1>
+
+        <div class="results-panel" id="resultsPanel">
+            <div id="resultsToolbar" class="results-toolbar" aria-label="Orden y filtros de resultados">
+                <p id="resultsCount" class="results-count" aria-live="polite"></p>
+
+                <div class="results-controls">
+                    <button id="filterToggle" type="button" aria-controls="moreFilters" aria-expanded="false" aria-label="Filtrar" class="filter-toggle app-filter">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h17l-6.5 7.5V18l-4 2v-7.5L3.5 5Z"/></svg>
+                        <span>Filtrar</span>
+                        <span id="filterCount" class="filter-count" hidden></span>
+                    </button>
+                    <div class="results-actions">
+                        <svg class="results-sort-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4M7 20V4m14 4-4-4-4 4m4-4v16"/></svg>
+                        <select id="sortSelect" aria-label="Ordenar resultados" class="results-sort">
+                            <option value="destacados">Destacados</option>
+                            <option value="name">Nombre A–Z</option>
+                            <option value="piso">Piso</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="activeFilters" class="active-filters" role="region" aria-label="Filtros activos" hidden></div>
+
+            <div id="loadError" class="load-error" role="alert" hidden>
+                <p></p>
+                <button type="button" class="load-error__retry">Reintentar</button>
+            </div>
+
+            <div id="providerGrid" aria-busy="true">
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+                <div class="d2-skel" aria-hidden="true"></div>
+            </div>
+
+            <div id="loadMoreWrap" hidden>
+                <button id="loadMore" type="button" class="d2-load-more">Cargar más</button>
+                <p id="loadMoreNote" class="d2-load-more__note"></p>
+            </div>
+
+            <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border border-dashed border-slate-300 my-8">
+                <h3 class="text-lg font-bold text-slate-800">No se encontraron resultados</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Prueba con otra palabra, categoría o piso.</p>
+                <button id="resetFiltersEmpty" type="button" class="mt-4 px-4 py-2 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl hover:bg-slate-200 transition">Limpiar búsqueda y filtros</button>
+            </div>
+        </div>
+
+        <section id="suscripcion" class="fm-cta">
+            <div class="fm-cta-inner">
+                <p class="fm-eyebrow">WhatsApp</p>
+                <h2>Suscríbete al directorio</h2>
+                <p>Recibe promociones y novedades por WhatsApp.</p>
+                <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20suscribirme%20al%20directorio%20de%20Santa%20Catalina%20para%20recibir%20promociones%20y%20novedades%20por%20WhatsApp." target="_blank" rel="noopener noreferrer">Suscribirme gratis</a>
+            </div>
+        </section>
+    </main>
+
+    <div id="filterDrawerBackdrop" class="fixed inset-0 z-50 bg-slate-900/50 hidden transition-opacity duration-200 opacity-0"></div>
+    <aside id="moreFilters" role="dialog" aria-modal="true" aria-labelledby="filterDrawerTitle" aria-hidden="true" inert class="fixed top-0 left-0 bottom-0 z-50 w-full max-w-xs sm:max-w-sm bg-white shadow-2xl flex flex-col transform -translate-x-full transition-transform duration-200 ease-out">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+            <h2 id="filterDrawerTitle" class="text-base font-bold text-slate-900">Filtros</h2>
+            <button id="closeFilterDrawer" type="button" aria-label="Cerrar filtros" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-slate-200 text-slate-600">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+        </div>
+
+        <div class="p-5 flex-1 overflow-y-auto space-y-6 text-sm">
+            <div>
+                <label for="categoryFilter" class="block font-bold text-slate-800 mb-1.5">Categoría</label>
+                <select id="categoryFilter" class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300"></select>
+            </div>
+
+            <div id="bizFilters" class="space-y-6">
+                <div>
+                    <label for="floorFilter" class="block font-bold text-slate-800 mb-1.5">Piso</label>
+                    <select id="floorFilter" class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300"></select>
+                </div>
+            </div>
+
+            <div id="promoFilters" class="space-y-6 hidden">
+                <div id="promoPriceFilter">
+                    <label for="precioFilter" class="block font-bold text-slate-800 mb-1.5">Precio</label>
+                    <select id="precioFilter" class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-300"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+            <button id="resetFilters" type="button" class="flex-1 py-2.5 px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold rounded-lg text-xs text-center transition">Restablecer</button>
+            <button id="applyFilterDrawer" type="button" class="flex-1 py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg text-xs text-center transition">Cerrar filtros</button>
+        </div>
+    </aside>
+
+    <div id="modalDetail" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden relative max-h-[90vh] flex flex-col my-auto" id="modalDetailContent">
+            <button type="button" id="closeDetail" aria-label="Cerrar ficha" class="absolute top-3 right-3 z-20 w-9 h-9 bg-white/90 hover:bg-white text-slate-700 rounded-full flex items-center justify-center shadow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <div class="overflow-y-auto flex-grow" id="modalBody"></div>
+            <div class="p-4 sm:px-7 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row justify-end gap-2.5">
+                <a id="modalCallBtn" href="#" class="w-full sm:w-auto px-5 py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-sm text-center">Llamar</a>
+                <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm text-center">Contactar por WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="https://wa.me/51950141414?text=Hola%2C%20quiero%20m%C3%A1s%20informaci%C3%B3n%20sobre%20el%20directorio%20de%20Santa%20Catalina." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a href="https://www.instagram.com/oficial.pe_/" target="_blank" rel="noopener noreferrer">Instagram</a>
+                <a href="mailto:rrhh@oficial.pe" target="_blank" rel="noopener noreferrer">Correo</a>
+            </div>
+        </div>
+        <div class="footer-legal">
+            <p>© 2026 · Este directorio web no tiene relación con la galería Santa Catalina ni usa su marca gráfica. Es un desarrollo independiente y gratuito de <a href="https://oficial.pe/" target="_blank" rel="noopener noreferrer">OFICIAL</a> para dar a conocer los negocios locales.</p>
+        </div>
+    </footer>
+
+    <link id="directoryModule" data-install-src="assets/js/install.js?v=dc11f06ec353" rel="modulepreload" href="assets/js/directory.js?v=3724ec3f1bc9">
+    <script>
+/* DIRECTORY_BOOT_START */
+// Fuente insertada en el HTML por tools/build.mjs: no requiere otra descarga.
+(() => {
+  const entry = document.getElementById("directoryModule").href;
+  const panel = document.getElementById("loadError");
+  const grid = document.getElementById("providerGrid");
+  const retry = panel.querySelector("button");
+  let running = false;
+  let generation = 0;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function run() {
+    if (running) return;
+    running = true;
+    panel.hidden = true;
+    grid.setAttribute("aria-busy", "true");
+    document.getElementById("resultsCount").textContent = "Cargando…";
+    let app;
+    let lastError;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const url = new URL(entry);
+      // Solo un fallo crea otra URL; las visitas normales aprovechan su caché.
+      if (generation) url.searchParams.set("recovery", String(generation));
+      generation++;
+      let timer;
+      try {
+        app = await Promise.race([
+          import(url.href),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("El programa no terminó de descargar")), 8000); }),
+        ]);
+        break;
+      } catch (error) {
+        lastError = error;
+        console.error(error);
+        document.getElementById("resultsCount").textContent = "Reconectando…";
+        if (attempt < 2) await wait(attempt === 0 ? 500 : 1500);
+      } finally { clearTimeout(timer); }
+    }
+    if (app) {
+      retry.onclick = null;
+      try {
+        app.start();
+        // La instalación es opcional; tampoco demora DOMContentLoaded.
+        const install = document.getElementById("directoryModule").dataset.installSrc;
+        if (install) void import(new URL(install, location.href).href).catch(console.error);
+        running = false;
+        return;
+      } catch (error) {
+        lastError = error;
+        // No repetir la inicialización si ya llegó a registrar eventos.
+        retry.onclick = () => location.reload();
+      }
+    } else {
+      retry.onclick = run;
+    }
+    console.error("No se pudo iniciar Santa Catalina", lastError);
+    grid.replaceChildren();
+    grid.setAttribute("aria-busy", "false");
+    document.getElementById("resultsCount").textContent = "No se pudo abrir el directorio";
+    panel.querySelector("p").textContent = "No pudimos completar la conexión. Puedes intentarlo de nuevo.";
+    panel.hidden = false;
+    running = false;
+  }
+  void run();
+})();
+/* DIRECTORY_BOOT_END */
+    </script>
+</body>
+</html>
